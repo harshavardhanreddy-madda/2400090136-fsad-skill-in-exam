@@ -1,0 +1,115 @@
+package com.klef.fsad.exam;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Table(name="vehicle_table")
+class Vehicle
+{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String description;
+
+    @Temporal(TemporalType.DATE)
+    private Date date;
+
+    private String status;
+
+    public Vehicle() {}
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Date getDate() {
+        return date;
+    }
+
+    public void setDate(Date date) {
+        this.date = date;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+}
+
+public class ClientDemo
+{
+    public static void main(String[] args)
+    {
+        Configuration cfg = new Configuration();
+        cfg.configure("hibernate.cfg.xml");
+        cfg.addAnnotatedClass(Vehicle.class);
+
+        SessionFactory sf = cfg.buildSessionFactory();
+        Session session = sf.openSession();
+
+        // INSERT OPERATION
+        Transaction tx = session.beginTransaction();
+
+        Vehicle v = new Vehicle();
+        v.setName("Bike");
+        v.setDescription("Two Wheeler");
+        v.setDate(new Date());
+        v.setStatus("Available");
+
+        session.save(v);
+
+        tx.commit();
+        System.out.println("Vehicle Inserted Successfully");
+
+        // UPDATE OPERATION
+        Transaction tx2 = session.beginTransaction();
+
+        int id = 1; // vehicle id to update
+        Vehicle vehicle = session.get(Vehicle.class, id);
+
+        if(vehicle != null)
+        {
+            vehicle.setName("Updated Bike");
+            vehicle.setStatus("Booked");
+            session.update(vehicle);
+
+            System.out.println("Vehicle Updated Successfully");
+        }
+        else
+        {
+            System.out.println("Vehicle Not Found");
+        }
+
+        tx2.commit();
+
+        session.close();
+        sf.close();
+    }
+}
